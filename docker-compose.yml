@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./Prueba_tecnica_mp_frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - red-interna
+
+  backend:
+    build: ./Prueba_tecnica_mp_backend
+    ports:
+      - "3001:3001"         # ver punto 2
+    environment:
+      - DB_USER=sa
+      - DB_PASSWORD=Admin!123
+      - DB_HOST=pruebamp
+      - DB_NAME=Pruebamp
+    depends_on:
+      - db
+    restart: unless-stopped  # <-- clave
+    networks:
+      - red-interna
+
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: pruebamp
+    ports:
+      - "1433:1433"
+    environment:
+      - SA_PASSWORD=Admin!123
+      - ACCEPT_EULA=Y
+    volumes:
+      - mssql_data:/var/opt/mssql
+    networks:
+      - red-interna
+
+networks:
+  red-interna:
+
+volumes:
+  mssql_data:
